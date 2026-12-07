@@ -16,47 +16,75 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
 /**
  *
  * @author henrymf
  */
 //User class
+@NoArgsConstructor
+@AllArgsConstructor
+@ToString(onlyExplicitlyIncluded = true)
 @Entity
 @Table(name = "usuarios")
 public class Usuario extends PersistenceEntity implements Autenticavel {
 
     @Column(name = "nome", nullable = false, length = 120)
+    @Getter
+    @Setter
     private String name;
     @Column(name = "cpf", nullable = false, length = 14)
+    @Getter
+    @Setter
     private String cpf;
     @Column(name = "genero", length = 30)
+    @Getter
+    @Setter
     private String gender;
     @Column(name = "data_nascimento", length = 10)
+    @Getter
+    @Setter
     private String birthDay;
     @Column(name = "telefone", length = 20)
+    @Getter
+    @Setter
     private String phoneNumber;
     @Column(name = "email", nullable = false, length = 160)
+    @Getter
+    @Setter
     private String email;
     @Column(name = "login", nullable = false, unique = true, length = 50)
+    @Getter
+    @Setter
     private String login;
     @Column(name = "senha", nullable = false, length = 255)
+    @Getter
+    @Setter
     private String password;
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 10)
+    @Getter
+    @Setter
+    @ToString.Include
     private Status status = Status.INATIVO;
 
     @Column(name = "criado_em", nullable = false, updatable = false)
+    @Getter
     private Instant criadoEm = Instant.now();
 
     // O mapeamento dos relacionamentos com Perfil fica para uma próxima etapa.
     @Transient
+    @Getter
+    @Setter
     private Perfil perfilAtivo;
     @Transient
+    @Getter
     private List<Perfil> perfis = new ArrayList<>();
-
-    public Usuario() {
-    }
 
     public Usuario(String name, String cpf, String gender, String birthDay,
                    String phoneNumber, String email, String login, String password) {
@@ -68,94 +96,6 @@ public class Usuario extends PersistenceEntity implements Autenticavel {
         this.email = email;
         this.login = login;
         this.password = password;
-    }
-
-    public Instant getCriadoEm() {
-        return criadoEm;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getCpf() {
-        return cpf;
-    }
-
-    public void setCpf(String cpf) {
-        this.cpf = cpf;
-    }
-
-    public String getGender() {
-        return gender;
-    }
-
-    public void setGender(String gender) {
-        this.gender = gender;
-    }
-
-    public String getBirthDay() {
-        return birthDay;
-    }
-
-    public void setBirthDay(String birthDay) {
-        this.birthDay = birthDay;
-    }
-
-    public String getPhoneNumber() {
-        return phoneNumber;
-    }
-
-    public void setPhoneNumber(String phoneNumber) {
-        this.phoneNumber = phoneNumber;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public String getLogin() {
-        return login;
-    }
-
-    public void setLogin(String login) {
-        this.login = login;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
-    }
-
-    public Status getStatus() {
-        return status;
-    }
-
-    public void setStatus(Status status) {
-        this.status = status;
-    }
-
-    public Perfil getPerfilAtivo() {
-        return perfilAtivo;
-    }
-
-    public void setPerfilAtivo(Perfil perfilAtivo) {
-        this.perfilAtivo = perfilAtivo;
-    }
-
-    public List<Perfil> getPerfis() {
-        return perfis;
     }
 
     public void adicionarPerfil(Perfil perfil) {

@@ -3,16 +3,15 @@ package br.com.ifba.usuario.controller;
 import br.com.ifba.usuario.entity.Perfil;
 import br.com.ifba.usuario.service.PerfilIService;
 import java.util.List;
-import java.util.Objects;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 
 @Controller
+@RequiredArgsConstructor
 public final class PerfilController implements PerfilIController {
+    @NonNull
     private final PerfilIService service;
-
-    public PerfilController(PerfilIService service) {
-        this.service = Objects.requireNonNull(service);
-    }
 
     @Override
     public Perfil cadastrar(String nome, String descricao) {

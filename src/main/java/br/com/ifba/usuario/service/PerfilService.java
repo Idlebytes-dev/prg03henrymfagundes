@@ -4,16 +4,15 @@ import br.com.ifba.infrastructure.exception.RegraNegocioException;
 import br.com.ifba.usuario.dao.PerfilIDao;
 import br.com.ifba.usuario.entity.Perfil;
 import java.util.List;
-import java.util.Objects;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public final class PerfilService implements PerfilIService {
+    @NonNull
     private final PerfilIDao dao;
-
-    public PerfilService(PerfilIDao dao) {
-        this.dao = Objects.requireNonNull(dao);
-    }
 
     @Override
     public Perfil cadastrar(String nome, String descricao) {

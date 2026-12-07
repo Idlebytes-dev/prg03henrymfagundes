@@ -1,5 +1,6 @@
 package br.com.ifba;
 
+import lombok.extern.slf4j.Slf4j;
 import br.com.ifba.login.view.TelaLogin;
 import java.awt.EventQueue;
 import java.util.Arrays;
@@ -12,6 +13,7 @@ import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 
 @SpringBootApplication
+@Slf4j
 public class ApexOptimaApplication {
     public static void main(String[] args) {
         iniciar(args, TelaLogin.class);
@@ -39,10 +41,10 @@ public class ApexOptimaApplication {
                     }
                 }
             } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-                java.util.logging.Logger.getLogger(ApexOptimaApplication.class.getName())
-                        .log(java.util.logging.Level.WARNING, "Não foi possível aplicar o tema Nimbus.", ex);
+                log.warn("Não foi possível aplicar o tema Nimbus ({})", ex.getClass().getSimpleName());
             }
             abrirTela.apply(contexto).setVisible(true);
+            log.info("Tela inicial aberta");
         });
     }
 }
