@@ -24,7 +24,7 @@ class ValidadorUsuarioTest {
 
     @Test
     void deveAceitarCpfFormatadoComOnzeDigitos() {
-        assertTrue(ValidadorUsuario.cpfValido(" 123.456.789-10 "));
+        assertTrue(ValidadorUsuario.cpfValido(" 529.982.247-25 "));
     }
 
     @Test
@@ -76,5 +76,21 @@ class ValidadorUsuarioTest {
         assertFalse(ValidadorUsuario.contemPalavraProibida(null));
         assertFalse(ValidadorUsuario.contemPalavraProibida(""));
         assertFalse(ValidadorUsuario.contemPalavraProibida("   "));
+    }
+    @Test
+    void validaDigitosDoCpfERejeitaCaracteresInvalidos() {
+        assertTrue(ValidadorUsuario.cpfValido("52998224725"));
+        assertFalse(ValidadorUsuario.cpfValido("52998224724"));
+        assertFalse(ValidadorUsuario.cpfValido("11111111111"));
+        assertFalse(ValidadorUsuario.cpfValido("@@@@@@@@@@@"));
+    }
+
+    @Test
+    void aceitaDatasReaisNosDoisFormatosUsadosPeloProjeto() {
+        assertTrue(ValidadorUsuario.nascimentoValido("29/02/2000"));
+        assertTrue(ValidadorUsuario.nascimentoValido("2000-02-29"));
+        assertFalse(ValidadorUsuario.nascimentoValido("29/02/2001"));
+        assertFalse(ValidadorUsuario.nascimentoValido("2999-01-01"));
+        assertFalse(ValidadorUsuario.nascimentoValido("abcd"));
     }
 }

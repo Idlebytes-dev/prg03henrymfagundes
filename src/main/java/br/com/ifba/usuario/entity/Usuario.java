@@ -16,11 +16,13 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
+import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
 
 /**
  *
@@ -28,11 +30,13 @@ import lombok.ToString;
  */
 //User class
 @NoArgsConstructor
-@AllArgsConstructor
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
 @ToString(onlyExplicitlyIncluded = true)
 @Entity
 @Table(name = "usuarios")
 public class Usuario extends PersistenceEntity implements Autenticavel {
+    private static final String PREFIXO_HASH = "{pbkdf2}";
+    private static final Pbkdf2PasswordEncoder SENHAS = Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_8();
 
     @Column(name = "nome", nullable = false, length = 120)
     @Getter
@@ -63,8 +67,6 @@ public class Usuario extends PersistenceEntity implements Autenticavel {
     @Setter
     private String login;
     @Column(name = "senha", nullable = false, length = 255)
-    @Getter
-    @Setter
     private String password;
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 10)
@@ -95,7 +97,7 @@ public class Usuario extends PersistenceEntity implements Autenticavel {
         this.phoneNumber = phoneNumber;
         this.email = email;
         this.login = login;
-        this.password = password;
+        setPassword(password);
     }
 
     public void adicionarPerfil(Perfil perfil) {
@@ -121,9 +123,19 @@ public class Usuario extends PersistenceEntity implements Autenticavel {
         return Objects.hashCode(login);
     }
 
+    public void setPassword(String senha) {
+        password = senha == null ? null : PREFIXO_HASH + SENHAS.encode(senha);
+    }
+
     @Override
-    public boolean autenticar(String login, String password) {
-        return this.login != null && this.login.equals(login)
-                && this.password != null && this.password.equals(password);
+    public boolean autenticar(String login, String senha) {
+        if (this.login == null || !this.login.equals(login) || password == null || senha == null) {
+            return false;
+        }
+        if (password.startsWith(PREFIXO_HASH)) {
+            return SENHAS.matches(senha, password.substring(PREFIXO_HASH.length()));
+        }
+        // Contas anteriores continuam acessíveis até substituírem a credencial armazenada.
+        return password.equals(senha);
     }
 }

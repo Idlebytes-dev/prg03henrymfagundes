@@ -1,5 +1,6 @@
 package br.com.ifba.usuario.service;
 
+import br.com.ifba.infrastructure.entity.IdsDeTeste;
 import br.com.ifba.infrastructure.dao.GenericIDao;
 import br.com.ifba.infrastructure.entity.PersistenceEntity;
 import br.com.ifba.usuario.dao.PerfilIDao;
@@ -16,7 +17,7 @@ abstract class FakeDao<T extends PersistenceEntity> implements GenericIDao<T> {
 
     @Override
     public T save(T entidade) {
-        entidade.setId(proximoId++);
+        IdsDeTeste.atribuir(entidade, proximoId++);
         registros.add(entidade);
         return entidade;
     }

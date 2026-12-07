@@ -203,6 +203,7 @@ public class TelaCadastroUsuario extends javax.swing.JFrame {
         var dados = new DadosUsuario(txtName.getText(), txtCpf.getText(), (String) cbGender.getSelectedItem(),
                 txtBirthday.getText(), txtPhonenumber.getText(), txtEmail.getText(), txtUser.getText(),
                 new String(txtPassword1.getPassword()), new String(txtPassword2.getPassword()), null);
+        // O cadastro acessa o banco fora da thread gráfica para manter a tela responsiva.
         TarefaDaInterface.executar(this, btnSignUp, () -> usuarios.cadastrar(dados), salvo -> {
             javax.swing.JOptionPane.showMessageDialog(this, "Usuário " + salvo.getName() + " cadastrado com sucesso!");
             dispose();

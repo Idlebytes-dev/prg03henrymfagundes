@@ -1,5 +1,6 @@
 package br.com.ifba.infrastructure.dao;
 
+import br.com.ifba.infrastructure.entity.IdsDeTeste;
 import br.com.ifba.infrastructure.exception.PersistenciaException;
 import br.com.ifba.usuario.entity.Usuario;
 import jakarta.persistence.EntityManager;
@@ -25,7 +26,7 @@ class GenericDaoTest {
         var causa = new PersistenceException("Falha simulada em " + etapa);
         jpa.falhas.put(etapa, causa);
         Usuario usuario = new Usuario();
-        usuario.setId(1L);
+        IdsDeTeste.atribuir(usuario, 1L);
 
         PersistenciaException erro = assertThrows(PersistenciaException.class, () -> {
             switch (etapa) {
@@ -91,7 +92,7 @@ class GenericDaoTest {
     void deveRetornarResultadoDoMergeEExcluirInstanciaGerenciada() {
         JpaSimulado jpa = new JpaSimulado();
         Usuario desanexado = new Usuario();
-        desanexado.setId(1L);
+        IdsDeTeste.atribuir(desanexado, 1L);
 
         assertSame(jpa.gerenciado, jpa.dao.update(desanexado));
         jpa.chamadas.clear();
