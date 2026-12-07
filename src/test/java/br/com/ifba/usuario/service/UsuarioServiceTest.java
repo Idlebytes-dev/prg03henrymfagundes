@@ -13,7 +13,7 @@ class UsuarioServiceTest {
     private final UsuarioService service = new UsuarioService(new FakeDao.Usuarios());
 
     private DadosUsuario dados(String login, String senha, String repetir) {
-        return new DadosUsuario(" Maria ", "123.456.789-10", "Outro", "01/01/2000", "1234",
+        return new DadosUsuario(" Maria ", "529.982.247-25", "Outro", "01/01/2000", "1234",
                 "maria@example.com", login, senha, repetir, Status.ATIVO);
     }
 

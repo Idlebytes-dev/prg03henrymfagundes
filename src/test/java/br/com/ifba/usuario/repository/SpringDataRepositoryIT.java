@@ -56,7 +56,7 @@ class SpringDataRepositoryIT {
     }
 
     private DadosUsuario cadastro(String nome, String login) {
-        return new DadosUsuario(nome, "12345678910", "Outro", "01/01/2000", "1234",
+        return new DadosUsuario(nome, "52998224725", "Outro", "01/01/2000", "1234",
                 "piloto@example.com", login, "abc", "abc", Status.ATIVO);
     }
 
@@ -86,6 +86,35 @@ class SpringDataRepositoryIT {
                 .stream().map(Usuario::getId).toList());
         assertEquals(List.of(porLogin), service.listar("_"));
         assertTrue(service.listar("%").isEmpty());
+    }
+
+    @Test
+    void gravaCredenciaisComSaltEMantemAcessoDeContasAnteriores() throws Exception {
+        var service = contexto.getBean(UsuarioIService.class);
+        var primeira = service.cadastrar(cadastro("Piloto A", "pilotoalfa"));
+        var segunda = service.cadastrar(cadastro("Piloto B", "pilotobeta"));
+        var fonte = contexto.getBean(javax.sql.DataSource.class);
+        try (var conexao = fonte.getConnection()) {
+            try (var consulta = conexao.prepareStatement("SELECT senha FROM usuarios WHERE id IN (?, ?) ORDER BY id")) {
+                consulta.setLong(1, primeira.getId());
+                consulta.setLong(2, segunda.getId());
+                try (var linhas = consulta.executeQuery()) {
+                    assertTrue(linhas.next());
+                    String hash = linhas.getString(1);
+                    assertTrue(hash.startsWith("{pbkdf2}"));
+                    assertTrue(linhas.next());
+                    assertNotEquals(hash, linhas.getString(1));
+                }
+            }
+            try (var gravar = conexao.prepareStatement("UPDATE usuarios SET senha = ? WHERE id = ?")) {
+                gravar.setString(1, "legada");
+                gravar.setLong(2, primeira.getId());
+                assertEquals(1, gravar.executeUpdate());
+            }
+        }
+        assertTrue(service.autenticar("pilotoalfa", "legada"));
+        assertTrue(service.autenticar("pilotobeta", "abc"));
+        assertFalse(service.autenticar("pilotobeta", "incorreta"));
     }
 
     @Test

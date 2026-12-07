@@ -12,8 +12,4 @@ public abstract class PersistenceEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Getter
     private Long id;
-
-    public void setId(Long id) {
-        this.id = id;
-    }
 }

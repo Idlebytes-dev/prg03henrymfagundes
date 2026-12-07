@@ -70,7 +70,7 @@ public class UsuarioTest {
         assertEquals("71999999999", usuario.getPhoneNumber());
         assertEquals("ana@example.com", usuario.getEmail());
         assertEquals("ana", usuario.getLogin());
-        assertEquals("senha123", usuario.getPassword());
+        assertTrue(usuario.autenticar(usuario.getLogin(), "senha123"));
     }
 
     //Happy paths

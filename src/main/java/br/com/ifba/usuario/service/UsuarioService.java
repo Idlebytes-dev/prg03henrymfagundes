@@ -47,6 +47,9 @@ public final class UsuarioService implements UsuarioIService {
         if (!ValidadorUsuario.cpfValido(dados.cpf())) {
             throw new RegraNegocioException("CPF inválido.");
         }
+        if (!ValidadorUsuario.nascimentoValido(dados.nascimento())) {
+            throw new RegraNegocioException("Data de nascimento inválida.");
+        }
         if (ValidadorUsuario.contemPalavraProibida(dados.login())) {
             throw new RegraNegocioException("O login contém uma palavra não permitida.");
         }

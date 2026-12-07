@@ -1,5 +1,6 @@
 package br.com.ifba.infra;
 
+import br.com.ifba.infrastructure.entity.IdsDeTeste;
 import br.com.ifba.usuario.entity.Status;
 import br.com.ifba.usuario.entity.Usuario;
 import br.com.ifba.usuario.entity.Perfil;
@@ -163,7 +164,7 @@ class BancoDadosIT {
             assertThrows(PersistenciaException.class, () -> dao.update(original));
             assertEquals("Ana", dao.findById(original.getId()).getName());
             Usuario inexistente = novoUsuario("ausente");
-            inexistente.setId(Long.MAX_VALUE);
+            IdsDeTeste.atribuir(inexistente, Long.MAX_VALUE);
             assertThrows(PersistenciaException.class, () -> dao.delete(inexistente));
 
             assertNotNull(dao.save(novoUsuario("bia")).getId());
