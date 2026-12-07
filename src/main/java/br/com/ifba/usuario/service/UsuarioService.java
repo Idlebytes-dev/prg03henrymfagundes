@@ -30,13 +30,13 @@ public final class UsuarioService implements UsuarioIService {
     @Override
     public Usuario atualizar(Long id, DadosUsuario dados) {
         Usuario usuario = buscar(id);
-        validar(dados, id);
+        validar(dados, usuario);
         preencher(usuario, dados);
         usuario.setStatus(dados.status());
         return dao.update(usuario);
     }
 
-    private void validar(DadosUsuario dados, Long id) {
+    private void validar(DadosUsuario dados, Usuario atual) {
         if (dados == null || !ValidadorUsuario.camposPreenchidos(dados.nome(), dados.cpf(),
                 dados.genero(), dados.nascimento(), dados.telefone(), dados.email(), dados.login())) {
             throw new RegraNegocioException("Preencha os campos obrigatórios.");
@@ -50,15 +50,15 @@ public final class UsuarioService implements UsuarioIService {
         if (!ValidadorUsuario.senhasConferem(dados.senha(), dados.confirmacao())) {
             throw new RegraNegocioException("As senhas não coincidem.");
         }
-        boolean manterSenha = id != null && dados.senha().isEmpty();
+        boolean manterSenha = atual != null && dados.senha().isEmpty();
         if (!manterSenha && dados.senha().isBlank()) {
             throw new RegraNegocioException("Informe uma senha.");
         }
-        if (id != null && dados.status() == null) {
+        if (atual != null && dados.status() == null) {
             throw new RegraNegocioException("Selecione um status.");
         }
-        Usuario existente = dao.findByLogin(dados.login().trim());
-        if (existente != null && !existente.getId().equals(id)) {
+        String login = dados.login().trim();
+        if ((atual == null || !login.equals(atual.getLogin())) && dao.existsByLogin(login)) {
             throw new RegraNegocioException("Login já cadastrado.");
         }
     }
