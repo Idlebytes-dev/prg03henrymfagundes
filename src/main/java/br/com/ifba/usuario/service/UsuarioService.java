@@ -1,5 +1,6 @@
 package br.com.ifba.usuario.service;
 
+import lombok.extern.slf4j.Slf4j;
 import br.com.ifba.infrastructure.exception.RegraNegocioException;
 import br.com.ifba.usuario.dao.UsuarioIDao;
 import br.com.ifba.usuario.dto.DadosUsuario;
@@ -7,16 +8,16 @@ import br.com.ifba.usuario.entity.Status;
 import br.com.ifba.usuario.entity.Usuario;
 import br.com.ifba.usuario.validar.ValidadorUsuario;
 import java.util.List;
-import java.util.Objects;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
+@Slf4j
 public final class UsuarioService implements UsuarioIService {
+    @NonNull
     private final UsuarioIDao dao;
-
-    public UsuarioService(UsuarioIDao dao) {
-        this.dao = Objects.requireNonNull(dao);
-    }
 
     @Override
     public Usuario cadastrar(DadosUsuario dados) {
@@ -24,7 +25,9 @@ public final class UsuarioService implements UsuarioIService {
         Usuario usuario = new Usuario();
         preencher(usuario, dados);
         usuario.setStatus(Status.INATIVO);
-        return dao.save(usuario);
+        Usuario salvo = dao.save(usuario);
+        log.info("Usuário cadastrado com ID {}", salvo.getId());
+        return salvo;
     }
 
     @Override
@@ -59,6 +62,7 @@ public final class UsuarioService implements UsuarioIService {
         }
         String login = dados.login().trim();
         if ((atual == null || !login.equals(atual.getLogin())) && dao.existsByLogin(login)) {
+            log.warn("Cadastro ou edição recusado por login duplicado");
             throw new RegraNegocioException("Login já cadastrado.");
         }
     }
@@ -95,6 +99,8 @@ public final class UsuarioService implements UsuarioIService {
     public boolean autenticar(String login, String senha) {
         if (!ValidadorUsuario.camposPreenchidos(login, senha)) return false;
         Usuario usuario = dao.findByLogin(login);
-        return usuario != null && usuario.autenticar(login, senha);
+        boolean autorizado = usuario != null && usuario.autenticar(login, senha);
+        log.debug("Autenticação autorizada: {}", autorizado);
+        return autorizado;
     }
 }

@@ -4,16 +4,15 @@ import br.com.ifba.usuario.dto.DadosUsuario;
 import br.com.ifba.usuario.entity.Usuario;
 import br.com.ifba.usuario.service.UsuarioIService;
 import java.util.List;
-import java.util.Objects;
+import lombok.NonNull;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 
 @Controller
+@RequiredArgsConstructor
 public final class UsuarioController implements UsuarioIController {
+    @NonNull
     private final UsuarioIService service;
-
-    public UsuarioController(UsuarioIService service) {
-        this.service = Objects.requireNonNull(service);
-    }
 
     @Override
     public Usuario cadastrar(DadosUsuario dados) {

@@ -1,5 +1,6 @@
 package br.com.ifba.infrastructure.view;
 
+import lombok.extern.slf4j.Slf4j;
 import br.com.ifba.infrastructure.exception.PersistenciaException;
 import br.com.ifba.infrastructure.exception.RegraNegocioException;
 import java.awt.Component;
@@ -11,6 +12,7 @@ import javax.swing.JOptionPane;
 import javax.swing.SwingWorker;
 
 /** Executa acesso a dados fora da thread gráfica e apresenta apenas erros do domínio. */
+@Slf4j
 public final class TarefaDaInterface {
     private TarefaDaInterface() {
     }
@@ -36,6 +38,9 @@ public final class TarefaDaInterface {
                     Throwable causa = ex.getCause();
                     String mensagem = causa instanceof RegraNegocioException || causa instanceof PersistenciaException
                             ? causa.getMessage() : "Não foi possível concluir a operação.";
+                    if (!(causa instanceof RegraNegocioException)) {
+                        log.error("Operação da interface falhou ({})", causa.getClass().getSimpleName());
+                    }
                     JOptionPane.showMessageDialog(tela, mensagem, "Erro", JOptionPane.ERROR_MESSAGE);
                 }
             }
