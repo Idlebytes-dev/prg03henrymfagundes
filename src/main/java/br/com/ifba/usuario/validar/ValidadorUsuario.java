@@ -8,13 +8,19 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
+import java.util.List;
 import java.util.Locale;
+import java.util.ResourceBundle;
 
 /**
  *
  * @author henrymf
  */
 public class ValidadorUsuario {
+    private static final List<String> PALAVRAS_PROIBIDAS = List.of(
+            ResourceBundle.getBundle("br.com.ifba.usuario.validar.login", Locale.ROOT)
+                    .getString("palavrasProibidas").split("\\s*,\\s*"));
+
     private static final DateTimeFormatter DATA_BR =
             DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
 
@@ -32,8 +38,8 @@ public class ValidadorUsuario {
         return true;
     }
 
-    public static boolean senhasConferem(String senha, String confirmacao) {
-        return senha != null && senha.equals(confirmacao);
+    public static boolean senhasConferem(String senha, String confirmacaoSenha) {
+        return senha != null && senha.equals(confirmacaoSenha);
     }
 
     public static boolean cpfValido(String cpf) {
@@ -72,15 +78,14 @@ public class ValidadorUsuario {
         }
     }
 
-    public static boolean contemPalavraProibida(String text){
-        if (text == null || text.isBlank()){
+    public static boolean contemPalavraProibida(String login) {
+        if (login == null || login.isBlank()) {
             return false;
         }
-        String[] forbiddenWords = {"admin", "teste", "root", "senha"};
-        String normalizedText = text.toLowerCase(Locale.ROOT);
-        
-        for (String word : forbiddenWords){
-            if (normalizedText.contains(word)){
+        String loginEmMinusculas = login.toLowerCase(Locale.ROOT);
+
+        for (String palavraProibida : PALAVRAS_PROIBIDAS) {
+            if (loginEmMinusculas.contains(palavraProibida)) {
                 return true;
             }
         }
