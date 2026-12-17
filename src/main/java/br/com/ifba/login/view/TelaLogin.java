@@ -155,7 +155,9 @@ public class TelaLogin extends javax.swing.JFrame {
         TarefaDaInterface.executar(this, btnSignin, () -> usuarios.autenticar(login, senha), autorizado -> {
             if (autorizado) {
                 if (simulacoes != null) {
-                    simulacoes.getObject().setVisible(true);
+                    var telaSim = simulacoes.getObject();
+                    telaSim.definirUsuarioAutenticado(login);
+                    telaSim.setVisible(true);
                 } else {
                     listagens.getObject().setVisible(true);
                 }

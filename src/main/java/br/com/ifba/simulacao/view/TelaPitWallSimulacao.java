@@ -6,6 +6,7 @@ import java.awt.Dimension;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.Objects;
+import java.util.function.Consumer;
 import javax.swing.JFrame;
 
 /**
@@ -17,13 +18,18 @@ public final class TelaPitWallSimulacao extends JFrame {
     private final PitWallPanel pitWallPanel;
 
     public TelaPitWallSimulacao(SimulationConfig config, Runnable onOpenSetup, Runnable onOpenManagement) {
+        this(config, onOpenSetup, onOpenManagement, null);
+    }
+
+    public TelaPitWallSimulacao(SimulationConfig config, Runnable onOpenSetup, Runnable onOpenManagement,
+                                Consumer<RaceSnapshot> onSaveSnapshot) {
         super("ApexOptima — Pit-Wall de Estratégia F1 • " + Objects.requireNonNull(config).circuit().displayNameWithSeason());
         Runnable closeAndOpenSetup = onOpenSetup != null ? () -> {
             dispose();
             onOpenSetup.run();
         } : null;
 
-        this.pitWallPanel = new PitWallPanel(config, closeAndOpenSetup, onOpenManagement);
+        this.pitWallPanel = new PitWallPanel(config, closeAndOpenSetup, onOpenManagement, onSaveSnapshot);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setContentPane(pitWallPanel);
 

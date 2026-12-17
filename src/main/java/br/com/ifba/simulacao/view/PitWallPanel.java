@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -63,6 +64,7 @@ public final class PitWallPanel extends JPanel {
     private final RaceSimulationEngine engine;
     private final Runnable onRequestSetup;
     private final Runnable onOpenManagement;
+    private final Consumer<RaceSnapshot> onSaveSnapshot;
 
     private final SimulationWorkerQueue workerQueue = new SimulationWorkerQueue("apexoptima-pitwall-worker");
     private final List<RecordedAction> recordedActions = new ArrayList<>();
@@ -123,9 +125,15 @@ public final class PitWallPanel extends JPanel {
     private final JSplitPane mainSplit;
 
     public PitWallPanel(SimulationConfig config, Runnable onRequestSetup, Runnable onOpenManagement) {
+        this(config, onRequestSetup, onOpenManagement, null);
+    }
+
+    public PitWallPanel(SimulationConfig config, Runnable onRequestSetup, Runnable onOpenManagement,
+                        Consumer<RaceSnapshot> onSaveSnapshot) {
         this.engine = new RaceSimulationEngine(Objects.requireNonNull(config));
         this.onRequestSetup = onRequestSetup;
         this.onOpenManagement = onOpenManagement;
+        this.onSaveSnapshot = onSaveSnapshot;
         this.speedMultiplier = config.playbackSpeedMultiplier();
         this.timingTower = new TimingTowerPanel(this::handleSelectTarget, this::handleSelectRival);
 
@@ -192,6 +200,16 @@ public final class PitWallPanel extends JPanel {
         right.add(btnReset);
         right.add(btnReplay);
 
+        if (onSaveSnapshot != null) {
+            JButton btnSave = PitWallTheme.createPrimaryButton("Salvar DB");
+            btnSave.setMargin(compact);
+            btnSave.addActionListener(e -> {
+                if (latestRenderedSnapshot != null) {
+                    onSaveSnapshot.accept(latestRenderedSnapshot);
+                }
+            });
+            right.add(btnSave);
+        }
         if (onRequestSetup != null) {
             JButton btnSetup = PitWallTheme.createSecondaryButton("Setup");
             btnSetup.setMargin(compact);

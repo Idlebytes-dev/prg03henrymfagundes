@@ -29,6 +29,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Set;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Motor determinístico de simulação de corrida seca de 20 carros.
@@ -38,6 +39,7 @@ import java.util.Set;
  * (padrão Strategy) e produz snapshots imutáveis ({@link RaceSnapshot}) a cada
  * atualização, mudança de bandeira, confirmação de box ou avanço de volta.</p>
  */
+@Slf4j
 public final class RaceSimulationEngine {
 
     private static final Locale PT_BR = Locale.forLanguageTag("pt-BR");
@@ -138,6 +140,8 @@ public final class RaceSimulationEngine {
                             PrecisionMillis.formatExactSeconds3(
                                     initialConfig.circuit().savingVsGreenMillis(newFlag, initialConfig.customServiceMillis())));
             addEvent(Category.FLAG, sev, "Bandeira alterada: " + newFlag.getNomePtBr(), detail);
+            log.info("Transição de bandeira na volta {}: {} -> {} (perda pit={} ms)",
+                    completedLaps + 1, previous, newFlag, session.getPitLaneLossMillis());
         }
 
         this.latestSnapshot = buildSnapshot();
