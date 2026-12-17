@@ -1,6 +1,5 @@
 package br.com.ifba.infrastructure.dao;
 
-import br.com.ifba.infrastructure.JPAUtil;
 import br.com.ifba.infrastructure.entity.PersistenceEntity;
 import jakarta.persistence.EntityManager;
 import java.util.List;
@@ -11,10 +10,6 @@ import java.util.function.Supplier;
 public class GenericDao<Entity extends PersistenceEntity> implements GenericIDao<Entity> {
     private final Class<Entity> tipo;
     private final ExecutorJpa executor;
-
-    public GenericDao(Class<Entity> tipo) {
-        this(tipo, JPAUtil::getEntityManager);
-    }
 
     public GenericDao(Class<Entity> tipo, Supplier<EntityManager> managers) {
         this.tipo = Objects.requireNonNull(tipo);

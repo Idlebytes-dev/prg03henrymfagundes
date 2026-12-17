@@ -13,14 +13,11 @@ public final class BancoDados {
     private BancoDados() {
     }
 
-    public static EntityManagerFactory inicializar() {
-        return inicializar(BancoDados.class.getResource("/META-INF/persistence.xml"));
-    }
-
+    /** Aceita uma unidade JPA explícita, utilizada pelos testes com schemas isolados. */
     public static EntityManagerFactory inicializar(URL configuracao) {
         if (configuracao == null) {
             throw new IllegalStateException(
-                    "Copie META-INF/persistence.xml.exemplo para persistence.xml e configure o banco local.");
+                    "Informe a URL da configuração JPA.");
         }
         var unidade = PersistenceXmlParser.create().parse(List.of(configuracao)).get("apexoptimaPU");
         if (unidade == null) {
@@ -32,14 +29,15 @@ public final class BancoDados {
             throw new IllegalStateException("Configure jakarta.persistence.jdbc.url em persistence.xml.");
         }
 
-        Flyway.configure()
-                .dataSource(url, propriedades.getProperty("jakarta.persistence.jdbc.user"),
-                        propriedades.getProperty("jakarta.persistence.jdbc.password"))
+        migrar(url, propriedades.getProperty("jakarta.persistence.jdbc.user"),
+                propriedades.getProperty("jakarta.persistence.jdbc.password"));
+        return Bootstrap.getEntityManagerFactoryBuilder(unidade, Map.of()).build();
+    }
+
+    private static void migrar(String url, String usuario, String senha) {
+        Flyway.configure().dataSource(url, usuario, senha)
                 .locations("classpath:db/migration")
                 .load()
                 .migrate();
-
-        // O Hibernate só valida o schema depois que o Flyway aplica as versões pendentes.
-        return Bootstrap.getEntityManagerFactoryBuilder(unidade, Map.of()).build();
     }
 }

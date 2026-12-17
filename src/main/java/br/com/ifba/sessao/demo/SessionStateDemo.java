@@ -4,6 +4,7 @@
  */
 package br.com.ifba.sessao.demo;
 
+import lombok.extern.slf4j.Slf4j;
 import br.com.ifba.sessao.estado.AbstractSessionState;
 import br.com.ifba.sessao.estado.GreenFlagState;
 import br.com.ifba.sessao.estado.SafetyCarState;
@@ -12,6 +13,7 @@ import br.com.ifba.sessao.estado.VirtualSafetyCarState;
 /**
  * Shows how different session states change the result of the same calculation.
  */
+@Slf4j
 public class SessionStateDemo {
 
     /**
@@ -34,11 +36,8 @@ public class SessionStateDemo {
     public static void main(String[] args) {
         double baseTimeSeconds = 100.0;
 
-        System.out.println("Green flag: "
-                + calculateStrategyTime(baseTimeSeconds, new GreenFlagState()));
-        System.out.println("Safety Car: "
-                + calculateStrategyTime(baseTimeSeconds, new SafetyCarState()));
-        System.out.println("VSC: "
-                + calculateStrategyTime(baseTimeSeconds, new VirtualSafetyCarState()));
+        log.info("Green flag: {}", calculateStrategyTime(baseTimeSeconds, new GreenFlagState()));
+        log.info("Safety Car: {}", calculateStrategyTime(baseTimeSeconds, new SafetyCarState()));
+        log.info("VSC: {}", calculateStrategyTime(baseTimeSeconds, new VirtualSafetyCarState()));
     }
 }

@@ -7,10 +7,6 @@ import java.util.List;
 import java.util.function.Supplier;
 
 public class UsuarioDao extends GenericDao<Usuario> implements UsuarioIDao {
-    public UsuarioDao() {
-        super(Usuario.class);
-    }
-
     public UsuarioDao(Supplier<EntityManager> managers) {
         super(Usuario.class, managers);
     }

@@ -6,10 +6,6 @@ import jakarta.persistence.EntityManager;
 import java.util.function.Supplier;
 
 public class PerfilDao extends GenericDao<Perfil> implements PerfilIDao {
-    public PerfilDao() {
-        super(Perfil.class);
-    }
-
     public PerfilDao(Supplier<EntityManager> managers) {
         super(Perfil.class, managers);
     }
