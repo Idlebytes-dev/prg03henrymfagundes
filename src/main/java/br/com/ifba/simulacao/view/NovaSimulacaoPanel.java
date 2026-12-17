@@ -59,6 +59,7 @@ public final class NovaSimulacaoPanel extends JPanel {
     private final ScenarioCatalog scenarioCatalog;
     private final Runnable onOpenUsers;
     private final Runnable onOpenProfiles;
+    private final Runnable onOpenHistory;
     private final Consumer<SimulationConfig> onLaunchSimulation;
     private final boolean offlineMode;
 
@@ -107,10 +108,21 @@ public final class NovaSimulacaoPanel extends JPanel {
             Runnable onOpenProfiles,
             Consumer<SimulationConfig> onLaunchSimulation,
             boolean offlineMode) {
+        this(circuitCatalog, onOpenUsers, onOpenProfiles, null, onLaunchSimulation, offlineMode);
+    }
+
+    public NovaSimulacaoPanel(
+            CircuitCatalog circuitCatalog,
+            Runnable onOpenUsers,
+            Runnable onOpenProfiles,
+            Runnable onOpenHistory,
+            Consumer<SimulationConfig> onLaunchSimulation,
+            boolean offlineMode) {
         this.circuitCatalog = circuitCatalog;
         this.scenarioCatalog = new ScenarioCatalog(circuitCatalog);
         this.onOpenUsers = onOpenUsers;
         this.onOpenProfiles = onOpenProfiles;
+        this.onOpenHistory = onOpenHistory;
         this.onLaunchSimulation = onLaunchSimulation;
         this.offlineMode = offlineMode;
 
@@ -181,6 +193,11 @@ public final class NovaSimulacaoPanel extends JPanel {
         modeBadge.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 8));
         rightActions.add(modeBadge);
 
+        if (onOpenHistory != null) {
+            JButton btnHist = PitWallTheme.createSecondaryButton("Histórico DB");
+            btnHist.addActionListener(e -> onOpenHistory.run());
+            rightActions.add(btnHist);
+        }
         if (onOpenUsers != null) {
             JButton btnUsers = PitWallTheme.createSecondaryButton("Gestão de Usuários");
             btnUsers.addActionListener(e -> onOpenUsers.run());

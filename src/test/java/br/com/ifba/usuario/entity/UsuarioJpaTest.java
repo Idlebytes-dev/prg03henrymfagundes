@@ -40,6 +40,13 @@ class UsuarioJpaTest {
                     "select p from Perfil p where p.nome = :nome", Perfil.class));
             assertNotNull(factory.getMetamodel().entity(Usuario.class).getId(Long.class));
             assertNotNull(factory.getMetamodel().entity(Perfil.class).getId(Long.class));
+            assertNotNull(factory.getMetamodel().entity(br.com.ifba.simulacao.persistence.entity.EquipeEntity.class).getId(Long.class));
+            assertNotNull(factory.getMetamodel().entity(br.com.ifba.simulacao.persistence.entity.PilotoEntity.class).getId(Long.class));
+            assertNotNull(factory.getMetamodel().entity(br.com.ifba.simulacao.persistence.entity.CircuitoEntity.class).getId(Long.class));
+            assertNotNull(factory.getMetamodel().entity(br.com.ifba.simulacao.persistence.entity.CalibracaoPitEntity.class).getId(Long.class));
+            assertNotNull(factory.getMetamodel().entity(br.com.ifba.simulacao.persistence.entity.CorridaSimuladaEntity.class).getId(Long.class));
+            assertNotNull(factory.getMetamodel().entity(br.com.ifba.simulacao.persistence.entity.ParadaBoxEntity.class).getId(Long.class));
+            assertNotNull(factory.getMetamodel().entity(br.com.ifba.simulacao.persistence.entity.RecomendacaoEstrategiaEntity.class).getId(Long.class));
         }
     }
 }

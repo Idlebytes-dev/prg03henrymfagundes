@@ -7,6 +7,13 @@
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
         <class>br.com.ifba.usuario.entity.Usuario</class>
         <class>br.com.ifba.usuario.entity.Perfil</class>
+        <class>br.com.ifba.simulacao.persistence.entity.EquipeEntity</class>
+        <class>br.com.ifba.simulacao.persistence.entity.PilotoEntity</class>
+        <class>br.com.ifba.simulacao.persistence.entity.CircuitoEntity</class>
+        <class>br.com.ifba.simulacao.persistence.entity.CalibracaoPitEntity</class>
+        <class>br.com.ifba.simulacao.persistence.entity.CorridaSimuladaEntity</class>
+        <class>br.com.ifba.simulacao.persistence.entity.ParadaBoxEntity</class>
+        <class>br.com.ifba.simulacao.persistence.entity.RecomendacaoEstrategiaEntity</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
         <properties>
             <!-- Os testes preenchem esta configuração para cada schema temporário. -->

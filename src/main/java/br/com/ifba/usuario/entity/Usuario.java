@@ -10,8 +10,12 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -79,12 +83,18 @@ public class Usuario extends PersistenceEntity implements Autenticavel {
     @Getter
     private Instant criadoEm = Instant.now();
 
-    // O mapeamento dos relacionamentos com Perfil fica para uma próxima etapa.
-    @Transient
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "perfil_ativo_id")
     @Getter
     @Setter
     private Perfil perfilAtivo;
-    @Transient
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "usuario_perfis",
+            joinColumns = @JoinColumn(name = "usuario_id"),
+            inverseJoinColumns = @JoinColumn(name = "perfil_id")
+    )
     @Getter
     private List<Perfil> perfis = new ArrayList<>();
 
