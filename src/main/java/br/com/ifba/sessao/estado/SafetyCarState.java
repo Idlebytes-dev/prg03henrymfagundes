@@ -1,21 +1,56 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package br.com.ifba.sessao.estado;
 
 /**
  * Represents a session neutralized by the physical Safety Car.
  *
- * <p>Its current pit-lane loss is the provisional 12.0-second estimate
- * recorded in the project DER. The estimate is not calibrated for a specific
- * circuit.</p>
+ * <p>The no-arg constructor preserves the provisional 12.0-second DER estimate
+ * for legacy callers; circuit-calibrated sessions provide track-specific
+ * millisecond values.</p>
  */
 public class SafetyCarState extends AbstractSessionState {
 
-    /** {@inheritDoc} */
+    public static final long DEFAULT_PIT_LANE_LOSS_MILLIS = 12_000L;
+
+    public SafetyCarState() {
+        super(DEFAULT_PIT_LANE_LOSS_MILLIS);
+    }
+
+    public SafetyCarState(long pitLaneLossMillis) {
+        super(pitLaneLossMillis);
+    }
+
     @Override
-    public double getPitLaneLossSeconds() {
-        return 12.0;
+    public FlagStatus getFlagStatus() {
+        return FlagStatus.SC;
+    }
+
+    @Override
+    public double getFuelBurnMultiplier() {
+        return 0.50;
+    }
+
+    @Override
+    public double getLapPaceMultiplier() {
+        return 1.45;
+    }
+
+    @Override
+    public double getTireWearMultiplier() {
+        return 0.25;
+    }
+
+    @Override
+    public boolean isRaceProgressing() {
+        return true;
+    }
+
+    @Override
+    public boolean isDrsAllowed() {
+        return false;
+    }
+
+    @Override
+    public boolean isNeutralized() {
+        return true;
     }
 }
