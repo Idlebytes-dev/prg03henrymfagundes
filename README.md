@@ -2,6 +2,112 @@
 
 Projeto desenvolvido para as disciplinas de **Programação Orientada a Objetos** (3º Semestre) e **Programação Web** (4º Semestre).
 
+---
+
+## Simulador de Estratégia e Telemetria F1 (MVP Pit-Wall)
+
+O **ApexOptima** inclui um simulador determinístico de corrida seca de Fórmula 1 com **20 carros**, motor matemático em Java SE 25 puro e interface Swing escura inspirada em softwares profissionais de pit-wall. Todas as recomendações são calculadas em tempo real a partir das regras de negócio do [SRS](ATIVIDADES/ATIVIDADE%2001%20-%20DOCUMENTO%20REQUISITOS/SRS.md) / [DER](ATIVIDADES/ATIVIDADE%2001%20-%20DOCUMENTO%20REQUISITOS/DER.md), sem resultados fixos em código.
+
+### Como iniciar a aplicação
+
+Requisito: **JDK 25**.
+
+#### 1. Modo Demonstração Offline (recomendado para apresentação — sem banco, login ou internet)
+
+Usa exatamente o mesmo motor e a mesma interface Swing do sistema completo:
+
+```bash
+# Abre a tela "Nova Simulação" em modo offline
+./mvnw compile exec:java -Dexec.mainClass=br.com.ifba.simulacao.ApexOptimaDemoLauncher
+
+# Opcional: abrir diretamente no cockpit pit-wall do cenário principal (Interlagos SC)
+./mvnw compile exec:java -Dexec.mainClass=br.com.ifba.simulacao.ApexOptimaDemoLauncher \
+  -Dexec.args="--pitwall --cenario=interlagos-sc-referencia"
+
+# Execução direta após ./mvnw compile (sem Spring/JPA no classpath)
+java -cp target/classes br.com.ifba.simulacao.ApexOptimaDemoLauncher
+```
+
+#### 2. Modo Completo com Spring Boot, Login, CRUD e PostgreSQL
+
+```bash
+# Abre a tela de login; após autenticar, abre "Nova Simulação" com acesso direto à Gestão de Usuários e Perfis
+./mvnw spring-boot:run
+
+# Apenas validar migrations Flyway (V1–V4) e schema Hibernate sem abrir a interface
+./mvnw spring-boot:run -Dspring-boot.run.arguments=--validar-banco
+```
+
+#### 3. Executar suítes de testes
+
+```bash
+# Suíte padrão (unitários + regressão matemática + arquitetura + serviços)
+./mvnw clean test
+
+# Suíte completa com PostgreSQL isolado (requer APEXOPTIMA_TEST_JDBC_URL, APEXOPTIMA_TEST_DB_USER e APEXOPTIMA_TEST_DB_PASSWORD)
+./mvnw -B -Pintegracao clean verify
+```
+
+---
+
+### Arquitetura Orientada a Objetos e Padrões Aplicados
+
+O núcleo de simulação permanece **100% Java puro** (verificado automaticamente por `ArchitectureAndUiLifecycleTest`), sem nenhuma importação de `javax.swing.*`, `java.awt.*`, `org.springframework.*`, `jakarta.persistence.*` ou `org.hibernate.*`:
+
+- **GoF State Pattern (`br.com.ifba.sessao.estado` e `Session`)**: `Session` delega a perda no pit lane e os multiplicadores físicos de ritmo, consumo e desgaste para `GreenFlagState`, `VirtualSafetyCarState`, `SafetyCarState` e `RedFlagState`. Construtores sem argumentos preservam os valores legados do DER (`21,5 s / 12,0 s / 12,0 s`) para compatibilidade com as atividades anteriores, enquanto sessões calibradas recebem os valores exatos do circuito selecionado.
+- **GoF Strategy Pattern (`br.com.ifba.simulacao.pneu`)**: `TireDegradationStrategy` encapsula a degradação não-linear e o limiar de *cliff* em `SoftCompoundStrategy`, `MediumCompoundStrategy` e `HardCompoundStrategy` (instanciadas via `TireStrategyFactory` sem alocação em hot-path).
+- **Immutable Snapshot Pattern (`br.com.ifba.simulacao.modelo`)**: `CarStateSnapshot`, `RaceSnapshot`, `StrategyOption`, `StrategyRecommendation` e `UndercutOvercutAnalysis` isolam completamente o estado da corrida entre o motor e a interface Swing.
+- **Concorrência segura na UI (`SimulationWorkerQueue`)**: todos os cálculos de volta, troca de bandeira e otimização executam fora da *Event Dispatch Thread* (EDT), com versionamento monotônico que descarta resultados obsoletos e encerra timers e workers ao fechar a janela.
+
+---
+
+### Modelos Matemáticos Implementados (SRS)
+
+- **Degradação Não-Linear e Cliff (`BR-STR-03`)**:
+  $$\Delta T_{deg}(a, C) = \left(\alpha_C \cdot a + \beta_C \cdot a^2 + \Omega_{cliff}(a, C)\right) \cdot k_{desgaste}$$
+  - **Macio (Soft)**: offset `-0,400 s/volta`, $\alpha = 0{,}060$, $\beta = 0{,}0040$, $L_{cliff} = 18$ voltas.
+  - **Médio (Medium)**: offset `0,000 s/volta`, $\alpha = 0{,}035$, $\beta = 0{,}0018$, $L_{cliff} = 28$ voltas.
+  - **Duro (Hard)**: offset `+0,350 s/volta`, $\alpha = 0{,}018$, $\beta = 0{,}0008$, $L_{cliff} = 42$ voltas.
+  - **Aquecimento inicial**: `+0,600 s` uma única vez na volta de saída de um jogo novo (`idade == 0`). Os valores são acumulados em `double` antes do arredondamento *half-up* para milissegundos inteiros.
+- **Regulamento de Compostos Secos (`BR-SPT-01`)**: exige ao menos 2 compostos secos distintos; estratégias que violam a regra são marcadas como `ILEGAL` e excluídas da recomendação ótima.
+- **Perda Dinâmica no Pit Lane (`BR-SPT-02`)**: somente a parada imediata na volta atual recebe o desconto de `VSC`/`SC`; paradas projetadas para voltas posteriores pagam o custo de Bandeira Verde. O tempo padrão de serviço (`2,400 s`) já está incluso na perda total; ajustes manuais somam ou subtraem apenas a diferença em relação ao baseline.
+- **Combustível e Parque Fechado (`BR-STR-04` / `BR-SPT-03`)**: alívio de massa de `0,035 s/kg`, consumo escalado por bandeira (`100%` Verde, `65%` VSC, `50%` SC, `0%` Vermelha) e alerta crítico quando a projeção final fica abaixo da reserva mínima FIA de `0,800 kg` (`1,0 L`).
+- **Ar Sujo, Tráfego e DRS (`BR-STR-02`)**: para $\Delta t \le 1{,}200\text{ s}$, aplica multiplicador térmico de desgaste até `+30%` e perda aerodinâmica calibrada por circuito; alerta de bloqueio severo de retorno para $\Delta t \le 0{,}800\text{ s}$; DRS ativo em Bandeira Verde para $\Delta t \le 1{,}000\text{ s}$ após a volta 2.
+- **Filtro de Ruído de Telemetria (`BR-TEL-01`)**: `TelemetryNoiseFilter` implementa mediana móvel ($N=5$) e validação de envelope físico (`0..420 km/h`).
+
+---
+
+### Calibração de Circuitos, Fontes e Premissas
+
+Os perfis ficam em [circuitos.properties](src/main/resources/br/com/ifba/simulacao/circuitos.properties) e podem ser sobrescritos sem editar código Java via arquivo local `config/circuitos.properties` (ou diretamente na tela *Nova Simulação*).
+
+| Circuito e Temporada | Voltas | Pit Verde (medido — Briefing F1) | Pit VSC (estimativa) | Pit SC (estimativa) | Economia SC vs Verde | Origem dos valores neutralizados |
+| :--- | ---: | ---: | ---: | ---: | ---: | :--- |
+| [Interlagos 2025](https://www.formula1.com/nl-NL/latest/article/need-to-know-the-most-important-facts-stats-and-trivia-ahead-of-the-2025-sao.4q3WPe5DWYcZPJ3ThYZole) | [71](https://www.formula1.com/en/racing/2025/brazil) | `20,800 s` | `13,416 s` | `11,378 s` | `9,422 s` | Razões agrupadas OpenF1 (`0,645` VSC / `0,547` SC) |
+| [Silverstone 2026](https://www.formula1.com/nl-NL/latest/article/need-to-know-the-most-important-facts-stats-and-trivia-ahead-of-the-2026-british-grand-prix.6zB1eKpKSqJjdYtLxye7eG.6zB1eKpKSqJjdYtLxye7eG) | [52](https://www.formula1.com/en/racing/2026/great-britain) | `20,000 s` | `12,900 s` | `10,940 s` | `9,060 s` | Razões agrupadas OpenF1 (`0,645` VSC / `0,547` SC) |
+| [Sakhir 2025](https://www.formula1.com/nl-NL/latest/article/need-to-know-the-most-important-facts-stats-and-trivia-ahead-of-the-2025-bahrain-grand-prix.2UBRH78pLhBrYbZoChAvHZ) | [57](https://www.formula1.com/en/racing/2025/bahrain) | `22,900 s` | `14,771 s` | `12,526 s` | `10,374 s` | Razões agrupadas OpenF1 (`0,645` VSC / `0,547` SC) |
+| [Suzuka 2026](https://www.formula1.com/nl-NL/latest/article/need-to-know-the-most-important-facts-stats-and-trivia-ahead-of-the-2026-japanese-grand-prix.59xoCL07qjNCWPVzBJOmK2) | [53](https://www.formula1.com/en/racing/2026/japan) | `23,750 s` | `15,319 s` | `11,750 s` | `12,000 s` | VSC agrupado OpenF1; SC sobrescrito pelo [debrief McLaren Japão 2026](https://www.mclaren.com/racing/formula-1/2026/japanese-grand-prix/strategy-debrief/) (~`12 s` economizados) |
+| [Marina Bay 2025](https://www.formula1.com/nl-NL/latest/article/need-to-know-the-most-important-facts-stats-and-trivia-ahead-of-the-2025-singapore.468A8YSelm8nsKywLuGTf.468A8YSelm8nsKywLuGTf) | [62](https://www.formula1.com/en/racing/2025/singapore) | `29,100 s` | `18,770 s` | `15,918 s` | `13,182 s` | Razões agrupadas OpenF1 (`0,645` VSC / `0,547` SC) |
+
+- **Fontes medidas vs. estimativas**: as perdas em Bandeira Verde vêm dos briefings oficiais da Fórmula 1; as perdas em VSC e SC usam os multiplicadores medianos do estudo [DataField OpenF1 (Capítulo 14)](https://datafield.dev/formula-one-analytics/part-02/chapter-14/) (`0,645` para VSC e `0,547` para SC) calculados em milissegundos inteiros com arredondamento *half-up*, exceto Suzuka SC (debrief McLaren 2026).
+- **Limitações do MVP desktop**: simula exclusivamente corridas em pista seca (sem radar meteorológico ou pneus Intermediário/Chuva), utiliza grid determinístico de 20 carros sem telemetria externa/WebSockets/painel web (previstos para o 4º semestre conforme SRS) e trata VSC/SC como estimativas transparentes sujeitas ao instante real de acionamento e formação da fila.
+
+---
+
+### Roteiro Rápido de Apresentação (5 minutos — Português)
+
+1. **Abertura Offline (`Nova Simulação`)**: inicie com `./mvnw compile exec:java -Dexec.mainClass=br.com.ifba.simulacao.ApexOptimaDemoLauncher`. Mostre os 6 cenários pré-definidos, a calibração de pit lane de cada circuito com fonte/proveniência e a validação instantânea (ex.: tente colocar piloto alvo e rival iguais ou combustível acima de 115 kg).
+2. **Demo Principal — Interlagos (Padrão State + Strategy em ação)**: selecione **Interlagos — Oportunidade de Safety Car** e clique em **Iniciar Simulação no Pit-Wall**.
+   - Sob **Bandeira Verde** (V62/71, 10 voltas restantes, Médio com 17 voltas, Duro prévio): o motor calcula ganho de pneu de `+15,554 s` contra perda de pit de `20,800 s` e recomenda **FICAR NA PISTA (+5,246 s)** — observe a curva no gráfico de ganho acumulado permanecendo abaixo da linha `0,0 s`.
+   - Com a simulação **pausada**, clique em **SC** (`Safety Car`). Instantaneamente, sem avançar nenhuma volta, a perda cai para `11,378 s` (economia de `9,422 s`), a curva cruza a linha zero e a chamada vira para **BOX NESTA VOLTA → MACIO (+4,176 s)**.
+3. **Contraexemplos (provando que não há regras fixas)**:
+   - Clique em **Setup** e abra **Interlagos — Pneus Jovens sob Safety Car** (Médio com 12 voltas): mesmo sob SC, o ganho de pneu cai para `10,384 s` (< `11,378 s`) e o motor recomenda **FICAR NA PISTA (+0,994 s)**.
+   - Volte ao **Setup**, selecione o cenário principal e troque apenas o circuito para **Marina Bay 2025** (note que o sistema preserva as **10 voltas restantes**, ajustando automaticamente para V53/62). Sob SC, o pit longo de `15,918 s` supera o ganho de `15,554 s` e faz **FICAR NA PISTA** vencer por `0,364 s`.
+4. **Dilemas Avançados**: demonstre rapidamente **Sakhir (Undercut)**, **Suzuka (Tráfego no Retorno / Overcut)** ou **Silverstone (Cliff Térmico + Alerta de Combustível < 0,800 kg + Regra dos 2 Compostos)**.
+5. **Execução, Pit Stop, Chegada e Replay**: em Interlagos sob SC, clique em **Confirmar Box** (mostre que pode clicar em **Cancelar Box** antes da volta avançar), confirme novamente para **Macio**, clique em **▶ Iniciar** (velocidade `2x` ou `4x`), acompanhe a parada ser debitada uma única vez e a relargada em Bandeira Verde até a **Classificação Final**, e finalize clicando em **⟳ Replay** (mostrando determinismo exato) e **Gestão** (no modo Spring Boot) para comprovar a preservação do CRUD de usuários e perfis.
+
+---
+
 ## Atividades do Curso
 - [Atividade 01: Documento de Especificação de Requisitos (DER)](ATIVIDADES/ATIVIDADE%2001%20-%20DOCUMENTO%20REQUISITOS/DER.md)
 - [Atividade 02: Exercícios LearnGit (Local)](ATIVIDADES/ATIVIDADE%2002%20-%20LEARNGIT)

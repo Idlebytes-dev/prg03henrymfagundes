@@ -5,6 +5,7 @@
 package br.com.ifba.login.view;
 
 import br.com.ifba.ApexOptimaApplication;
+import br.com.ifba.simulacao.view.TelaNovaSimulacao;
 import br.com.ifba.usuario.view.TelaCadastroUsuario;
 import br.com.ifba.infrastructure.view.TarefaDaInterface;
 import br.com.ifba.usuario.view.TelaListagemUsuario;
@@ -12,6 +13,7 @@ import br.com.ifba.usuario.controller.UsuarioIController;
 import java.util.Objects;
 import javax.swing.JOptionPane;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 /**
@@ -25,12 +27,21 @@ public class TelaLogin extends javax.swing.JFrame {
     private final UsuarioIController usuarios;
     private final ObjectProvider<TelaListagemUsuario> listagens;
     private final ObjectProvider<TelaCadastroUsuario> cadastros;
+    private final ObjectProvider<TelaNovaSimulacao> simulacoes;
 
     public TelaLogin(UsuarioIController usuarios, ObjectProvider<TelaListagemUsuario> listagens,
                      ObjectProvider<TelaCadastroUsuario> cadastros) {
+        this(usuarios, listagens, cadastros, null);
+    }
+
+    @Autowired
+    public TelaLogin(UsuarioIController usuarios, ObjectProvider<TelaListagemUsuario> listagens,
+                     ObjectProvider<TelaCadastroUsuario> cadastros,
+                     ObjectProvider<TelaNovaSimulacao> simulacoes) {
         this.usuarios = Objects.requireNonNull(usuarios);
         this.listagens = listagens;
         this.cadastros = cadastros;
+        this.simulacoes = simulacoes;
         initComponents();
     }
 
@@ -143,7 +154,11 @@ public class TelaLogin extends javax.swing.JFrame {
         String senha = new String(txtPassword.getPassword());
         TarefaDaInterface.executar(this, btnSignin, () -> usuarios.autenticar(login, senha), autorizado -> {
             if (autorizado) {
-                listagens.getObject().setVisible(true);
+                if (simulacoes != null) {
+                    simulacoes.getObject().setVisible(true);
+                } else {
+                    listagens.getObject().setVisible(true);
+                }
                 dispose();
             } else {
                 JOptionPane.showMessageDialog(this, "Login ou senha inválidos.", "Erro", JOptionPane.ERROR_MESSAGE);

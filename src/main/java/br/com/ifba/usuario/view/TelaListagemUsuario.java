@@ -2,6 +2,7 @@ package br.com.ifba.usuario.view;
 
 import br.com.ifba.ApexOptimaApplication;
 import br.com.ifba.infrastructure.view.TarefaDaInterface;
+import br.com.ifba.simulacao.view.TelaNovaSimulacao;
 import br.com.ifba.usuario.controller.UsuarioIController;
 import br.com.ifba.usuario.entity.Usuario;
 import java.awt.BorderLayout;
@@ -23,6 +24,7 @@ import javax.swing.ListSelectionModel;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
@@ -44,6 +46,14 @@ public class TelaListagemUsuario extends JFrame {
     public TelaListagemUsuario(UsuarioIController usuariosController,
             ObjectProvider<TelaCadastroUsuario> cadastros, ObjectProvider<TelaEdicaoUsuario> edicoes,
             ObjectProvider<TelaPerfis> telasPerfis) {
+        this(usuariosController, cadastros, edicoes, telasPerfis, null);
+    }
+
+    @Autowired
+    public TelaListagemUsuario(UsuarioIController usuariosController,
+            ObjectProvider<TelaCadastroUsuario> cadastros, ObjectProvider<TelaEdicaoUsuario> edicoes,
+            ObjectProvider<TelaPerfis> telasPerfis,
+            ObjectProvider<TelaNovaSimulacao> simulacoes) {
         super("ApexOptima - Usuários");
         this.usuariosController = Objects.requireNonNull(usuariosController);
         this.edicoes = edicoes;
@@ -71,6 +81,11 @@ public class TelaListagemUsuario extends JFrame {
         JButton perfis = new JButton("Perfis");
         perfis.addActionListener(event -> telasPerfis.getObject().setVisible(true));
         cabecalho.add(perfis);
+        if (simulacoes != null) {
+            JButton simulador = new JButton("Simulador F1");
+            simulador.addActionListener(event -> simulacoes.getObject().setVisible(true));
+            cabecalho.add(simulador);
+        }
 
         modelo = new DefaultTableModel(
                 new String[]{"Nome", "Login", "Email", "Status"}, 0) {
