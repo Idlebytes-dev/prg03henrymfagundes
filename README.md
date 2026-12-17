@@ -6,7 +6,10 @@ Projeto desenvolvido para as disciplinas de **Programação Orientada a Objetos*
 
 ## Simulador de Estratégia e Telemetria F1 (MVP Pit-Wall)
 
-O **ApexOptima** inclui um simulador determinístico de corrida seca de Fórmula 1 com **20 carros**, motor matemático em Java SE 25 puro e interface Swing escura inspirada em softwares profissionais de pit-wall. Todas as recomendações são calculadas em tempo real a partir das regras de negócio do [SRS](ATIVIDADES/ATIVIDADE%2001%20-%20DOCUMENTO%20REQUISITOS/SRS.md) / [DER](ATIVIDADES/ATIVIDADE%2001%20-%20DOCUMENTO%20REQUISITOS/DER.md), sem resultados fixos em código.
+O **ApexOptima** inclui um simulador determinístico de corrida seca de Fórmula 1 com **20 carros**, motor matemático em Java SE 25 puro, persistência relacional em PostgreSQL (**9 entidades JPA e 11 relacionamentos mapeados** via Spring Data JPA + Flyway `V1`–`V5`) e interface Swing escura inspirada em softwares profissionais de pit-wall. Todas as recomendações são calculadas em tempo real a partir das regras de negócio do [SRS](ATIVIDADES/ATIVIDADE%2001%20-%20DOCUMENTO%20REQUISITOS/SRS.md) / [DER](ATIVIDADES/ATIVIDADE%2001%20-%20DOCUMENTO%20REQUISITOS/DER.md), sem resultados fixos em código.
+
+- **Diagrama de Classes e Mapa das 11 Relações JPA:** [DIAGRAMA_CLASSES.md](DIAGRAMA_CLASSES.md)
+- **Auditoria SOLID:** [SOLID.md](SOLID.md)
 
 ### Como iniciar a aplicação
 
@@ -34,7 +37,7 @@ java -cp target/classes br.com.ifba.simulacao.ApexOptimaDemoLauncher
 # Abre a tela de login; após autenticar, abre "Nova Simulação" com acesso direto à Gestão de Usuários e Perfis
 ./mvnw spring-boot:run
 
-# Apenas validar migrations Flyway (V1–V4) e schema Hibernate sem abrir a interface
+# Apenas validar migrations Flyway (V1–V5) e schema Hibernate sem abrir a interface
 ./mvnw spring-boot:run -Dspring-boot.run.arguments=--validar-banco
 ```
 
