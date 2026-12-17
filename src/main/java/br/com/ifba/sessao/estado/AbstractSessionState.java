@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package br.com.ifba.sessao.estado;
 
 /**
@@ -12,6 +8,25 @@ package br.com.ifba.sessao.estado;
  * calculation in {@link #addPitLaneLossTo(double)}.</p>
  */
 public abstract class AbstractSessionState implements SessionState {
+
+    private final long pitLaneLossMillis;
+
+    protected AbstractSessionState(long pitLaneLossMillis) {
+        if (pitLaneLossMillis < 0L) {
+            throw new IllegalArgumentException("A perda no pit lane não pode ser negativa.");
+        }
+        this.pitLaneLossMillis = pitLaneLossMillis;
+    }
+
+    @Override
+    public long getPitLaneLossMillis() {
+        return pitLaneLossMillis;
+    }
+
+    @Override
+    public double getPitLaneLossSeconds() {
+        return pitLaneLossMillis / 1000.0;
+    }
 
     /**
      * Adds this state's pit-lane time loss to an existing strategy time.
